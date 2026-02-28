@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: company-api-config
+data:
+  MAINTENANCE_MODE: "false"
+  LOG_LEVEL: "INFO"
+  LOAD_DURATION: "3"

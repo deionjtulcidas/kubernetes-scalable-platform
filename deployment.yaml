@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: company-api
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: company-api
+  template:
+    metadata:
+      labels:
+        app: company-api
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: company-api
+          image: company-api:3.5
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 3000
+          envFrom:
+              - configMapRef:
+                  name: company-api-config
+
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+
+          livenessProbe:
+            httpGet:
+              path: /live
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 5
